@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comptech Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-0:#070a12; --bg-1:#0b1020; --bg-2:#0f1729;
+  --surface:#141c30; --surface-2:#1b2542;
+  --border:rgba(148,163,184,.14); --border-bright:rgba(34,211,238,.35);
+  --cyan:#22d3ee; --blue:#3b82f6; --gold:#ffcf3d;
+  --text-0:#eef2f8; --text-1:#aab4c8; --text-2:#6f7993;
+  --radius:12px;
+  --red:#f87171; --green:#4ade80;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{background:var(--bg-0); color:var(--text-0); font-family:'Inter',sans-serif; min-height:100vh;}
+h1,h2,h3,h4{font-family:'Sora',sans-serif;}
+button{font-family:inherit; cursor:pointer;}
+img{max-width:100%; display:block;}
+::placeholder{color:var(--text-2);}
+
+/* ===== Login Gate ===== */
+.gate{
+  position:fixed; inset:0; background:var(--bg-0); display:flex; align-items:center; justify-content:center; z-index:2000;
+  background-image: radial-gradient(circle at 20% 20%, rgba(34,211,238,.08), transparent 50%), radial-gradient(circle at 80% 80%, rgba(255,207,61,.06), transparent 50%);
+}
+.gate-card{
+  width:100%; max-width:380px; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:34px; text-align:center;
+}
+.gate-card .mark{
+  width:54px; height:54px; border-radius:13px; margin:0 auto 18px; background:linear-gradient(145deg,var(--cyan),var(--blue));
+  display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono'; font-weight:700; color:#06121c; font-size:1.1rem;
+}
+.gate-card h2{font-size:1.3rem; margin-bottom:6px;}
+.gate-card p{font-size:.84rem; color:var(--text-2); margin-bottom:22px;}
+.gate-card input{
+  width:100%; padding:12px 14px; border-radius:9px; background:var(--bg-0); border:1px solid var(--border);
+  color:var(--text-0); font-size:.92rem; outline:none; margin-bottom:14px;
+}
+.gate-card input:focus{border-color:var(--cyan);}
+.gate-err{color:var(--red); font-size:.8rem; min-height:18px; margin-bottom:6px;}
+
+/* ===== Layout ===== */
+.app{display:none; min-height:100vh; grid-template-columns:240px 1fr;}
+.app.active{display:grid;}
+.sidebar{
+  background:var(--bg-1); border-right:1px solid var(--border); padding:22px 16px; display:flex; flex-direction:column;
+  position:sticky; top:0; height:100vh;
+}
+.brand{display:flex; align-items:center; gap:10px; padding:0 6px 26px; border-bottom:1px solid var(--border); margin-bottom:18px;}
+.brand .mark{width:34px; height:34px; border-radius:8px; background:linear-gradient(145deg,var(--cyan),var(--blue)); display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono'; font-weight:700; color:#06121c; font-size:.85rem;}
+.brand b{font-size:.92rem; display:block;}
+.brand span{font-size:.62rem; color:var(--text-2); letter-spacing:.06em;}
+.nav-item{
+  display:flex; align-items:center; gap:11px; padding:11px 14px; border-radius:9px; color:var(--text-1); font-size:.88rem; font-weight:600;
+  border:none; background:none; width:100%; text-align:left; margin-bottom:4px; transition:.2s ease;
+}
+.nav-item svg{width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.8; flex:0 0 auto;}
+.nav-item:hover{background:var(--surface); color:var(--text-0);}
+.nav-item.active{background:rgba(34,211,238,.1); color:var(--cyan); border:1px solid var(--border-bright);}
+.sidebar-foot{margin-top:auto; padding-top:14px; border-top:1px solid var(--border);}
+.logout-btn{
+  width:100%; padding:10px 14px; border-radius:9px; background:none; border:1px solid var(--border); color:var(--text-2); font-size:.82rem; font-weight:600;
+}
+.logout-btn:hover{border-color:var(--red); color:var(--red);}
+
+.main{padding:30px 34px; overflow-y:auto; height:100vh;}
+.page-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:26px; flex-wrap:wrap; gap:14px;}
+.page-head h1{font-size:1.5rem; font-weight:800;}
+.page-head p{font-size:.84rem; color:var(--text-2); margin-top:4px;}
+.btn{
+  display:inline-flex; align-items:center; gap:8px; padding:11px 20px; border-radius:9px; font-weight:700; font-size:.84rem;
+  border:none; transition:.2s ease;
+}
+.btn-primary{background:var(--gold); color:#231400;}
+.btn-primary:hover{transform:translateY(-2px);}
+.btn-ghost{background:var(--surface); border:1px solid var(--border); color:var(--text-0);}
+.btn-ghost:hover{border-color:var(--border-bright); color:var(--cyan);}
+.btn-danger{background:rgba(248,113,113,.12); border:1px solid rgba(248,113,113,.4); color:var(--red); padding:8px 14px; font-size:.78rem;}
+.btn-danger:hover{background:rgba(248,113,113,.22);}
+.btn-sm{padding:8px 14px; font-size:.78rem;}
+
+.banner-msg{
+  padding:10px 16px; border-radius:9px; font-size:.82rem; margin-bottom:20px; display:none; align-items:center; gap:10px;
+}
+.banner-msg.show{display:flex;}
+.banner-msg.warn{background:rgba(255,207,61,.1); border:1px solid rgba(255,207,61,.35); color:var(--gold);}
+.banner-msg.err{background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.35); color:var(--red);}
+
+/* ===== Course Grid ===== */
+.course-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:18px;}
+.course-card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; display:flex; flex-direction:column;}
+.course-card .thumb{height:130px; background:var(--surface-2) center/cover no-repeat; position:relative;}
+.course-card .thumb.empty::after{content:'No image'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--text-2); font-size:.78rem;}
+.course-card .body{padding:16px; display:flex; flex-direction:column; gap:6px; flex:1;}
+.course-card h4{font-size:1rem; font-weight:700;}
+.course-card .full{font-size:.74rem; color:var(--text-2);}
+.course-card .desc{font-size:.78rem; color:var(--text-1); flex:1; margin-top:2px;}
+.course-card .price{font-family:'Sora'; font-weight:800; color:var(--gold); font-size:1rem; margin-top:4px;}
+.course-card .actions{display:flex; gap:8px; margin-top:10px;}
+.course-card .actions button{flex:1; padding:8px; border-radius:7px; font-size:.78rem; font-weight:700; border:1px solid var(--border); background:var(--bg-0); color:var(--text-1);}
+.course-card .actions button.edit:hover{border-color:var(--cyan); color:var(--cyan);}
+.course-card .actions button.del:hover{border-color:var(--red); color:var(--red);}
+
+.empty-state{
+  text-align:center; padding:60px 20px; color:var(--text-2); border:1px dashed var(--border); border-radius:14px;
+}
+.empty-state svg{width:40px; height:40px; stroke:var(--text-2); fill:none; stroke-width:1.5; margin-bottom:12px;}
+
+/* ===== Table (Forms) ===== */
+.table-wrap{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:auto;}
+table{width:100%; border-collapse:collapse; font-size:.84rem; min-width:880px;}
+thead th{
+  text-align:left; padding:13px 16px; background:var(--surface-2); color:var(--text-1); font-weight:700; font-size:.74rem;
+  text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; border-bottom:1px solid var(--border);
+}
+tbody td{padding:13px 16px; border-bottom:1px solid var(--border); color:var(--text-0); white-space:nowrap;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:rgba(34,211,238,.04);}
+.addr-cell{white-space:normal; max-width:220px;}
+.tag{
+  display:inline-block; padding:3px 10px; border-radius:6px; background:rgba(34,211,238,.1); color:var(--cyan); font-size:.74rem; font-weight:700;
+}
+
+/* ===== Modal ===== */
+.modal-overlay{position:fixed; inset:0; background:rgba(5,7,13,.78); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; z-index:1000; padding:20px;}
+.modal-overlay.active{display:flex;}
+.modal{width:100%; max-width:480px; max-height:90vh; overflow-y:auto; background:var(--bg-1); border:1px solid var(--border-bright); border-radius:14px;}
+.modal-bar{display:flex; align-items:center; justify-content:space-between; padding:16px 22px; border-bottom:1px solid var(--border); position:sticky; top:0; background:var(--bg-1);}
+.modal-bar h3{font-size:1.05rem; font-weight:800;}
+.modal-bar button{background:none; border:none; color:var(--text-2); font-size:1.2rem;}
+.modal-body{padding:22px;}
+.field{margin-bottom:16px;}
+.field label{display:block; font-size:.78rem; color:var(--text-1); margin-bottom:6px; font-weight:600;}
+.field input, .field textarea{
+  width:100%; padding:11px 13px; border-radius:9px; background:var(--bg-0); border:1px solid var(--border);
+  color:var(--text-0); font-family:'Inter'; font-size:.9rem; outline:none; resize:vertical;
+}
+.field input:focus, .field textarea:focus{border-color:var(--cyan);}
+.field-row{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+
+.upload-box{
+  border:1.5px dashed var(--border); border-radius:10px; padding:18px; text-align:center; cursor:pointer; position:relative;
+  background:var(--bg-0);
+}
+.upload-box:hover{border-color:var(--border-bright);}
+.upload-box input[type=file]{position:absolute; inset:0; opacity:0; cursor:pointer;}
+.upload-box .hint{font-size:.78rem; color:var(--text-2);}
+.upload-preview{margin-top:12px; border-radius:9px; overflow:hidden; border:1px solid var(--border); display:none;}
+.upload-preview img{width:100%; height:150px; object-fit:cover;}
+.upload-status{font-size:.76rem; margin-top:8px; min-height:16px;}
+.upload-status.ok{color:var(--green);} .upload-status.err{color:var(--red);} .upload-status.busy{color:var(--gold);}
+
+.modal-footer{display:flex; gap:10px; margin-top:6px;}
+.modal-footer .btn{flex:1; justify-content:center;}
+</style>
+</head>
+<body>
+
+<!-- ============== LOGIN GATE ============== -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="mark">CT</div>
+    <h2>Admin Login</h2>
+    <p>Comptech Computer Center — Admin Panel</p>
+    <input type="password" id="gatePassword" placeholder="Enter admin password">
+    <div class="gate-err" id="gateErr"></div>
+    <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="tryLogin()">Login</button>
+  </div>
+</div>
+
+<!-- ============== APP ============== -->
+<div class="app" id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">CT</div>
+      <div><b>Comptech Admin</b><span>CONTROL PANEL</span></div>
+    </div>
+
+    <button class="nav-item active" data-tab="courses" onclick="switchTab('courses')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      Courses
+    </button>
+    <button class="nav-item" data-tab="forms" onclick="switchTab('forms')">
+      <svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6"/></svg>
+      Form Submissions
+    </button>
+
+    <div class="sidebar-foot">
+      <button class="logout-btn" onclick="logout()">Log Out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ===== COURSES TAB ===== -->
+    <div id="tab-courses">
+      <div class="page-head">
+        <div>
+          <h1>Courses</h1>
+          <p>Add, edit or remove courses shown on the website.</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-ghost" onclick="importDefaultCourses()">Import Default Courses</button>
+          <button class="btn btn-primary" onclick="openCourseModal()">+ Add Course</button>
+        </div>
+      </div>
+
+      <div class="banner-msg warn" id="fbWarnCourses">⚠ Firebase is not connected yet — add your config in the script section to start saving courses.</div>
+      <div class="banner-msg warn" id="importMsg"></div>
+
+      <div class="course-grid" id="courseGrid"></div>
+      <div class="empty-state" id="courseEmpty" style="display:none;">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <p>No courses yet. Click "+ Add Course" to create one.</p>
+      </div>
+    </div>
+
+    <!-- ===== FORMS TAB ===== -->
+    <div id="tab-forms" style="display:none;">
+      <div class="page-head">
+        <div>
+          <h1>Form Submissions</h1>
+          <p>Enrollment forms submitted by visitors from the website.</p>
+        </div>
+      </div>
+
+      <div class="banner-msg warn" id="fbWarnForms">⚠ Firebase is not connected yet — add your config in the script section to view submissions.</div>
+
+      <div class="table-wrap" id="formsTableWrap" style="display:none;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Name</th><th>Course</th><th>Price</th><th>Joining Date</th><th>Form Date</th><th>Address</th><th>Submitted</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="formsTbody"></tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="formsEmpty" style="display:none;">
+        <svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6"/></svg>
+        <p>No enrollment forms submitted yet.</p>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ============== COURSE MODAL ============== -->
+<div class="modal-overlay" id="courseModalOverlay">
+  <div class="modal">
+    <div class="modal-bar">
+      <h3 id="courseModalTitle">Add Course</h3>
+      <button onclick="closeCourseModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="courseForm">
+        <input type="hidden" id="courseId">
+
+        <div class="field">
+          <label for="cName">Course Name</label>
+          <input type="text" id="cName" required placeholder="e.g. ADCA">
+        </div>
+        <div class="field">
+          <label for="cFull">Full Title</label>
+          <input type="text" id="cFull" required placeholder="e.g. Advanced Diploma in Computer Application">
+        </div>
+        <div class="field">
+          <label for="cDesc">Description</label>
+          <textarea id="cDesc" rows="3" required placeholder="Short description shown on the course card"></textarea>
+        </div>
+        <div class="field">
+          <label for="cPrice">Price (₹)</label>
+          <input type="number" id="cPrice" required min="0" placeholder="e.g. 8000">
+        </div>
+
+        <div class="field">
+          <label>Course Image</label>
+          <div class="upload-box" onclick="document.getElementById('cImageFile').click()">
+            <input type="file" id="cImageFile" accept="image/*" onchange="handleImageSelect(event)">
+            <div class="hint">Click to choose an image — uploads to ImgBB</div>
+          </div>
+          <div class="upload-preview" id="uploadPreview"><img id="uploadPreviewImg"></div>
+          <div class="upload-status" id="uploadStatus"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeCourseModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Course</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================
+     FIREBASE — use the EXACT SAME config as your
+     main website (comptech-computer-center.html)
+     so both stay connected to one database.
+     ============================================ -->
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDsIlJfwODy_AGMbAnPAgo7gLjOxBLZj9A",
+  authDomain: "comptech-daaa6.firebaseapp.com",
+  projectId: "comptech-daaa6",
+  storageBucket: "comptech-daaa6.firebasestorage.app",
+  messagingSenderId: "179902208179",
+  appId: "1:179902208179:web:b79cfa0617e1711485f8c6"
+};
+
+/* 🔧 PASTE YOUR IMGBB API KEY HERE — get one free at https://api.imgbb.com/ */
+const IMGBB_API_KEY = "0c3cbf634179d6505588a4f1d41972e4";
+
+/* 🔧 Simple client-side password gate — change this before going live.
+   NOTE: this is basic protection only. For real security, use Firebase
+   Authentication + Firestore security rules. */
+const ADMIN_PASSWORD = "comptech@admin";
+
+let db = null;
+try{
+  if(!firebase.apps.length){
+    firebase.initializeApp(firebaseConfig);
+  }
+  db = firebase.firestore();
+  console.log("✅ Firebase connected successfully");
+}catch(e){
+  console.warn("Firebase init error:", e);
+}
+</script>
+
+<script>
+/* ============================================
+   LOGIN
+   ============================================ */
+function tryLogin(){
+  const val = document.getElementById('gatePassword').value;
+  if(val === ADMIN_PASSWORD){
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('app').classList.add('active');
+    initPanel();
+  } else {
+    document.getElementById('gateErr').textContent = 'Incorrect password. Try again.';
+  }
+}
+document.getElementById('gatePassword').addEventListener('keydown', e=>{ if(e.key === 'Enter') tryLogin(); });
+function logout(){
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('gate').style.display = 'flex';
+  document.getElementById('gatePassword').value = '';
+}
+
+function initPanel(){
+  if(!db){
+    document.getElementById('fbWarnCourses').classList.add('show');
+    document.getElementById('fbWarnForms').classList.add('show');
+    return;
+  }
+  loadCourses();
+  loadForms();
+}
+
+/* ============================================
+   TABS
+   ============================================ */
+function switchTab(tab){
+  document.querySelectorAll('.nav-item').forEach(b=> b.classList.toggle('active', b.dataset.tab === tab));
+  document.getElementById('tab-courses').style.display = tab === 'courses' ? 'block' : 'none';
+  document.getElementById('tab-forms').style.display = tab === 'forms' ? 'block' : 'none';
+}
+
+/* ============================================
+   IMPORT DEFAULT COURSES — one-click seed
+   (the same 7 courses originally hardcoded on the website)
+   ============================================ */
+const defaultCourses = [
+  { name:"ADCA", full:"Advanced Diploma in Computer Application", desc:"A complete advanced-level diploma covering computer fundamentals, office tools, internet and more.", price:15000, img:"https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=600&auto=format&fit=crop" },
+  { name:"DCA", full:"Diploma in Computer Application", desc:"Foundational diploma course covering essential computer applications for everyday and office use.", price:8000, img:"https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=600&auto=format&fit=crop" },
+  { name:"COPA", full:"Computer Operator & Programming", desc:"Hands-on training in computer operations and basic programming concepts.", price:10000, img:"https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=600&auto=format&fit=crop" },
+  { name:"OMC", full:"Office Management Course", desc:"Master office productivity tools and workflows used in modern workplaces.", price:6000, img:"https://images.unsplash.com/photo-1497032628192-86f99bcd76bc?q=80&w=600&auto=format&fit=crop" },
+  { name:"CCC", full:"Course on Computer Concepts", desc:"A beginner-friendly course covering the basics of computers, perfect for first-time learners.", price:4000, img:"https://images.unsplash.com/photo-1503676260728-1c00da094a0b?q=80&w=600&auto=format&fit=crop" },
+  { name:"O LEVEL", full:"NIELIT Certified Course", desc:"Government-recognised certification course from NIELIT, valued across industries.", price:12000, img:"https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=600&auto=format&fit=crop" },
+  { name:"TALLY PRIME WITH GST", full:"Accounting + Taxation", desc:"Practical training in Tally Prime with GST filing, accounting and taxation concepts.", price:7000, img:"https://images.unsplash.com/photo-1554224155-6726b3ff858f?q=80&w=600&auto=format&fit=crop" },
+];
+
+async function importDefaultCourses(){
+  const msg = document.getElementById('importMsg');
+  if(!db){ alert('Firebase is not connected yet.'); return; }
+
+  const existing = await db.collection('courses').limit(1).get();
+  if(!existing.empty){
+    if(!confirm('Some courses already exist in your database. Import the 7 default courses anyway? (this will add them as new entries, not replace existing ones)')) return;
+  } else {
+    if(!confirm('Import the 7 default courses (ADCA, DCA, COPA, OMC, CCC, O Level, Tally Prime with GST) into your database?')) return;
+  }
+
+  msg.classList.add('show');
+  msg.textContent = 'Importing courses...';
+
+  try{
+    const batch = db.batch();
+    defaultCourses.forEach(c=>{
+      const ref = db.collection('courses').doc();
+      batch.set(ref, { ...c, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    });
+    await batch.commit();
+    msg.textContent = '✓ 7 default courses imported successfully.';
+    setTimeout(()=> msg.classList.remove('show'), 3000);
+  }catch(err){
+    console.error(err);
+    msg.textContent = 'Import failed. Please try again.';
+  }
+}
+
+/* ============================================
+   COURSES — load / render
+   ============================================ */
+function loadCourses(){
+  db.collection('courses').orderBy('createdAt', 'desc').onSnapshot(snap=>{
+    const grid = document.getElementById('courseGrid');
+    const empty = document.getElementById('courseEmpty');
+    grid.innerHTML = '';
+    if(snap.empty){ empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+    snap.forEach(doc=>{
+      const c = doc.data();
+      const card = document.createElement('div');
+      card.className = 'course-card';
+      card.innerHTML = `
+        <div class="thumb ${c.img ? '' : 'empty'}" ${c.img ? `style="background-image:url('${c.img}')"` : ''}></div>
+        <div class="body">
+          <h4>${c.name || ''}</h4>
+          <div class="full">${c.full || ''}</div>
+          <div class="desc">${c.desc || ''}</div>
+          <div class="price">₹${Number(c.price || 0).toLocaleString('en-IN')}</div>
+          <div class="actions">
+            <button class="edit" onclick='openCourseModal(${JSON.stringify({id:doc.id, ...c})})'>Edit</button>
+            <button class="del" onclick="deleteCourse('${doc.id}', '${(c.name||'').replace(/'/g,"\\'")}')">Delete</button>
+          </div>
+        </div>`;
+      grid.appendChild(card);
+    });
+  }, err=> console.error('loadCourses error:', err));
+}
+
+function deleteCourse(id, name){
+  if(!confirm(`Delete course "${name}"? This cannot be undone.`)) return;
+  db.collection('courses').doc(id).delete().catch(err=>{
+    console.error(err);
+    alert('Failed to delete course.');
+  });
+}
+
+/* ============================================
+   COURSE MODAL — add / edit
+   ============================================ */
+const courseOverlay = document.getElementById('courseModalOverlay');
+let uploadedImageUrl = '';
+
+function openCourseModal(course){
+  document.getElementById('courseForm').reset();
+  document.getElementById('uploadPreview').style.display = 'none';
+  document.getElementById('uploadStatus').textContent = '';
+  uploadedImageUrl = '';
+
+  if(course && course.id){
+    document.getElementById('courseModalTitle').textContent = 'Edit Course';
+    document.getElementById('courseId').value = course.id;
+    document.getElementById('cName').value = course.name || '';
+    document.getElementById('cFull').value = course.full || '';
+    document.getElementById('cDesc').value = course.desc || '';
+    document.getElementById('cPrice').value = course.price || '';
+    if(course.img){
+      uploadedImageUrl = course.img;
+      document.getElementById('uploadPreviewImg').src = course.img;
+      document.getElementById('uploadPreview').style.display = 'block';
+    }
+  } else {
+    document.getElementById('courseModalTitle').textContent = 'Add Course';
+    document.getElementById('courseId').value = '';
+  }
+  courseOverlay.classList.add('active');
+}
+function closeCourseModal(){ courseOverlay.classList.remove('active'); }
+courseOverlay.addEventListener('click', e=>{ if(e.target === courseOverlay) closeCourseModal(); });
+
+/* ---- Image upload to ImgBB ---- */
+async function handleImageSelect(e){
+  const file = e.target.files[0];
+  if(!file) return;
+
+  const status = document.getElementById('uploadStatus');
+  const preview = document.getElementById('uploadPreview');
+  const previewImg = document.getElementById('uploadPreviewImg');
+
+  previewImg.src = URL.createObjectURL(file);
+  preview.style.display = 'block';
+
+  if(IMGBB_API_KEY === "YOUR_IMGBB_API_KEY"){
+    status.className = 'upload-status err';
+    status.textContent = 'ImgBB API key not added yet — image preview only, not uploaded.';
+    return;
+  }
+
+  status.className = 'upload-status busy';
+  status.textContent = 'Uploading image...';
+
+  try{
+    const base64 = await fileToBase64(file);
+    const formData = new FormData();
+    formData.append('image', base64);
+
+    const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method:'POST', body: formData });
+    const result = await res.json();
+
+    if(result.success){
+      uploadedImageUrl = result.data.url;
+      status.className = 'upload-status ok';
+      status.textContent = '✓ Image uploaded successfully.';
+    } else {
+      throw new Error('Upload failed');
+    }
+  }catch(err){
+    console.error(err);
+    status.className = 'upload-status err';
+    status.textContent = 'Image upload failed. Please try again.';
+  }
+}
+function fileToBase64(file){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=> resolve(reader.result.split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ---- Save course (add or update) ---- */
+document.getElementById('courseForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  if(!db){ alert('Firebase is not connected yet.'); return; }
+
+  const id = document.getElementById('courseId').value;
+  const data = {
+    name: document.getElementById('cName').value.trim(),
+    full: document.getElementById('cFull').value.trim(),
+    desc: document.getElementById('cDesc').value.trim(),
+    price: Number(document.getElementById('cPrice').value),
+    img: uploadedImageUrl || ''
+  };
+
+  try{
+    if(id){
+      await db.collection('courses').doc(id).update(data);
+    } else {
+      data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+      await db.collection('courses').add(data);
+    }
+    closeCourseModal();
+  }catch(err){
+    console.error(err);
+    alert('Failed to save course. Please try again.');
+  }
+});
+
+/* ============================================
+   FORMS — load enrollment submissions
+   ============================================ */
+function loadForms(){
+  db.collection('enrollments').onSnapshot(snap=>{
+    const wrap = document.getElementById('formsTableWrap');
+    const empty = document.getElementById('formsEmpty');
+    const tbody = document.getElementById('formsTbody');
+    tbody.innerHTML = '';
+
+    if(snap.empty){
+      wrap.style.display = 'none';
+      empty.style.display = 'block';
+      return;
+    }
+
+    wrap.style.display = 'block';
+    empty.style.display = 'none';
+
+    // Sort by createdAt newest first (client side — no Firestore index needed)
+    const docs = [];
+    snap.forEach(doc=> docs.push({ id:doc.id, ...doc.data() }));
+    docs.sort((a,b)=>{
+      const ta = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const tb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return tb - ta;
+    });
+
+    docs.forEach((f, idx)=>{
+      let submitted = '—';
+      if(f.createdAt){
+        try{ submitted = new Date(f.createdAt).toLocaleString('en-IN'); }catch(e){}
+      }
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${idx+1}</td>
+        <td><b>${f.name || '—'}</b></td>
+        <td><span class="tag">${f.course || '—'}</span></td>
+        <td>${f.price || '—'}</td>
+        <td>${f.joinDate || '—'}</td>
+        <td>${f.formDate || '—'}</td>
+        <td class="addr-cell">${f.address || '—'}</td>
+        <td>${submitted}</td>
+        <td><button class="btn-danger" onclick="deleteForm('${f.id}')">Delete</button></td>`;
+      tbody.appendChild(tr);
+    });
+  }, err=>{
+    console.error('loadForms error:', err);
+  });
+}
+function deleteForm(id){
+  if(!confirm('Delete this submission?')) return;
+  db.collection('enrollments').doc(id).delete().catch(err=>{
+    console.error(err);
+    alert('Failed to delete submission.');
+  });
+}
+</script>
+</body>
+</html>
